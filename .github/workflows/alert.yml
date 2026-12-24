@@ -54,7 +54,7 @@ permissions:
 jobs:
   alert:
     # siapa pun yang punya akun GitHub boleh meminta lewat formulir Issue (tanpa perlu diundang)
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, '[Alert]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.body, '### Periode')
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
