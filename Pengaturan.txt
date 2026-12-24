@@ -1,0 +1,97 @@
+﻿# ================= PENGATURAN ALERT DEFORESTASI GFW =================
+# Ubah hanya tulisan di sebelah kanan tanda =, simpan, lalu tutup dan buka lagi aplikasinya.
+# Baris yang diawali # adalah keterangan. Bila ada isian yang salah, jendela hitam menyebut barisnya.
+# Bila bingung, hapus file ini: file baru dengan nilai bawaan dibuat otomatis.
+# API key GFW (bila link unduhan perlu key baru) ada di KunciAPI.txt.
+
+[FOLDER]
+# Letak folder, relatif terhadap folder aplikasi.
+# Data: batas negara; file batas sendiri diletakkan di data\negara
+Data = data
+Hasil = hasil
+# Tile mentah: tempat tile GFW yang diunduh
+Tile mentah = tile_mentah
+
+[UNDUH]
+# Pengunduhan dan pemrosesan tile.
+# Unduhan paralel: turunkan ke 1 bila server menolak
+Unduhan paralel = 2
+# Proses paralel: jumlah tile yang diproses bersamaan; 0 = otomatis sesuai jumlah inti CPU
+Proses paralel = 0
+# Simpan tile mentah: ya = tile tidak dihapus setelah diproses
+Simpan tile mentah = tidak
+# Pakai ulang tile mentah lebih muda dari (jam): data GFW diperbarui harian; 0 = selalu unduh baru
+Pakai ulang tile mentah lebih muda dari (jam) = 12
+Batas waktu koneksi (detik) = 600
+# Ukuran potongan baca (piksel): lebih kecil = hemat memori, sedikit lebih lambat
+Ukuran potongan baca (piksel) = 4096
+
+[LAYANAN]
+# Alamat layanan GFW. Ubah hanya bila alamatnya berubah.
+Grid tile = https://services2.arcgis.com/g8WusZB13b9OegfU/arcgis/rest/services/Integrated_deforestation_alerts/FeatureServer/0
+# Info dataset: untuk versi dan sitasi data
+Info dataset = https://data-api.globalforestwatch.org/dataset/gfw_integrated_alerts
+
+[DATA ALERT]
+# Arti nilai piksel tile GFW Integrated Alerts: kode confidence x 10000 + jumlah hari sejak tanggal dasar.
+Tanggal dasar = 2014-12-31
+Kode confidence = 2 = low, 3 = high, 4 = highest
+# Confidence bawaan: yang tercentang saat aplikasi dibuka
+Confidence bawaan = low, high, highest
+
+[KELUARAN]
+# File hasil.
+# Format: gdb = File Geodatabase (ArcGIS), shp = shapefile (juga dibuat ZIP untuk MonitoringApp), gpkg = GeoPackage
+Format = gdb, shp
+# Nama file: {aoi}, {awal}, {akhir} diganti otomatis
+Nama file = Alert_{aoi}_{awal}_{akhir}
+# Nama feature class: untuk gdb dan gpkg
+Nama feature class = Integrated_Alerts_Polygon
+Kolom tanggal = alert_date
+Kolom confidence = confidence
+# Kolom luas (ha): kosongkan bila tidak perlu
+Kolom luas (ha) = luas_ha
+
+[TAMPILAN]
+# Teks, warna, dan huruf aplikasi. Untuk mengubah lebih jauh, edit langsung file di folder tampilan (index.html, style.css, app.js).
+# Pakai folder tampilan: ya = halaman dibaca dari folder tampilan di samping exe sehingga bisa diedit bebas
+Pakai folder tampilan = ya
+# Judul: nama aplikasi di panel kiri (baris tebal)
+Judul = Alert
+# Subjudul: baris kecil di bawah judul
+Subjudul = Deforestasi
+# Judul halaman: judul besar sebelum proses dijalankan
+Judul halaman = Alert deforestasi
+# Pembuat: nama di kaki halaman dan di file keterangan
+Pembuat = Alvin Fauzan Murtadha
+# Teks kaki: {tahun} dan {pembuat} diganti otomatis
+Teks kaki = © {tahun} {pembuat} · Data: Global Forest Watch (UMD/GLAD, WUR)
+Warna latar = #1b1c1f
+# Warna kepala: bilah judul atas dan kaki
+Warna kepala = #232428
+Warna kartu = #24252a
+# Warna kartu sorot: kartu saat disorot dan kolom isian
+Warna kartu sorot = #2c2d33
+Warna garis = #35373e
+Warna teks = #e9eaed
+Warna teks samar = #9aa0a9
+# Warna aksen: tombol utama, penanda aktif
+Warna aksen = #e8173d
+Warna aksen sorot = #ff3558
+# Warna hijau: kartu ringkasan
+Warna hijau = #3fb950
+# Warna oranye: kartu ringkasan
+Warna oranye = #f0a020
+# Warna low: confidence low di kartu dan grafik
+Warna low = #f5d76e
+Warna high = #f39c12
+Warna highest = #e8173d
+# Warna total: garis total di grafik
+Warna total = #e9eaed
+Jenis huruf = Inter, Segoe UI, Arial
+Ukuran huruf (px) = 14
+Lengkung sudut (px) = 14
+
+[CSS TAMBAHAN]
+# CSS bebas untuk tampilan (pengguna mahir). Baris diawali '# ' adalah keterangan.
+# .kartu h3 { color: #2a5d37; }

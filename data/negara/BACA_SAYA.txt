@@ -1,0 +1,1 @@
+Batas negara sendiri diunggah lewat Release bernama data-batas (lihat README), bukan di folder ini.
