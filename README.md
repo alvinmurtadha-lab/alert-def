@@ -6,26 +6,26 @@ tanpa ArcGIS dan tanpa memasang apa pun di laptop.
 
 Dibuat oleh Alvin Fauzan Murtadha.
 
-## Cara pakai
+## Cara pakai (paling mudah: lewat Issue)
 
-1. Buka tab **Actions** di repo ini.
-2. Di kiri, pilih **Ambil Alert Deforestasi GFW**.
-3. Klik tombol **Run workflow** di kanan, lalu isi:
+1. Buka tab **Issues**, klik **New issue**, lalu pilih **Ambil Alert Deforestasi**.
+2. Isi formulir:
    - **Negara**
-   - **Tanggal mulai** dan **Tanggal akhir**, format `YYYY-MM-DD` (contoh `2026-11-01` dan `2026-11-30`)
+   - **Periode**: *Bulan lalu* (paling sering untuk laporan bulanan), *Bulan ini sampai kemarin*, atau *Isi tanggal manual*
+   - **Tanggal mulai / akhir**: hanya bila memilih *Isi tanggal manual*, format `YYYY-MM-DD`
    - **Confidence**
-   - Kolom terakhir dibiarkan kosong.
-4. Klik **Run workflow** (hijau). Proses muncul di daftar; tunggu sampai bertanda centang hijau.
-   Seluruh Indonesia bisa memakan waktu cukup lama karena tile GFW berukuran besar.
-5. Klik nama proses itu. Ringkasan hasil tampil di halaman: sumber data, periode, jumlah polygon, luas per confidence, dan per bulan.
-6. Di bagian **Artifacts** paling bawah, klik nama hasil untuk mengunduh ZIP. Isinya:
-   - `.gdb` File Geodatabase (feature class `Integrated_Alerts_Polygon`)
-   - `.shp` shapefile
-   - `_keterangan.txt` sumber data, periode, confidence, sitasi
+3. Klik **Create** (atau **Submit new issue**).
+4. Tunggu. Dalam beberapa detik muncul balasan "sedang diproses". Setelah selesai, hasil dibalas di issue yang sama
+   dan Anda mendapat **notifikasi email**: ringkasan luas per confidence, per bulan, sumber data, dan tombol
+   **Unduh hasil** (ZIP berisi `.gdb`, `.shp`, `_keterangan.txt`). Issue lalu ditutup otomatis.
+5. Bila gagal, balasan menjelaskan sebabnya (misalnya format tanggal salah). Buat permintaan baru dengan isian yang benar.
 
-Hasil tersimpan 30 hari di GitHub. Simpan ZIP-nya bila masih diperlukan.
+Hasil bisa diunduh selama 30 hari. Semua permintaan sebelumnya bisa dilihat di tab Issues (termasuk yang sudah ditutup).
 
-Bila proses gagal (tanda silang merah), klik prosesnya lalu buka langkah yang merah untuk melihat pesannya.
+## Cara lain: tombol Run workflow
+
+Tab **Actions** → **Ambil Alert Deforestasi GFW** → **Run workflow** → isi kolom yang sama (kolom terakhir dibiarkan
+kosong) → **Run workflow**. Ringkasan dan file hasil (**Artifacts**) ada di halaman proses setelah bertanda centang hijau.
 
 ## Kolom hasil
 
