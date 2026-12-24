@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from core import alert, pengaturan  # noqa: E402
+from core import adm, alert, pengaturan  # noqa: E402
 
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 
@@ -89,6 +89,8 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--issue", action="store_true", help="baca isian dari formulir Issue (variabel ISI_ISSUE)")
     a.add_argument("--negara", default="")
+    a.add_argument("--provinsi", default="", help="Indonesia/Malaysia: provinsi atau negeri (boleh beberapa, dipisah koma)")
+    a.add_argument("--kabupaten", default="", help="Indonesia/Malaysia: kabupaten/kota atau daerah (boleh beberapa)")
     a.add_argument("--aoi", default="", help="nama file di folder aoi/ (opsional, menggantikan --negara)")
     a.add_argument("--periode", default="Isi tanggal manual")
     a.add_argument("--awal", default="")
@@ -98,6 +100,8 @@ def main():
     if o.issue:
         f = isi_issue(os.environ.get("ISI_ISSUE", ""))
         o.negara, o.periode, o.aoi = f.get("negara", ""), f.get("periode", "Bulan lalu"), ""
+        o.provinsi = next((v for k, v in f.items() if k.startswith("provinsi")), "")
+        o.kabupaten = next((v for k, v in f.items() if k.startswith("kabupaten")), "")
         o.awal, o.akhir, o.conf = f.get("tanggal mulai", ""), f.get("tanggal akhir", ""), f.get("confidence", "low, high, highest")
     try:
         o.awal, o.akhir = rentang(o.periode, o.awal, o.akhir)
@@ -113,6 +117,11 @@ def main():
         if not f.exists():
             galat(f"File AOI '{o.aoi}' tidak ada di folder aoi/.")
         aoi, nama, sumber = alert.aoi_unggah(f.read_bytes(), f.name), f.stem, f"AOI khusus: aoi/{f.name}"
+    elif o.provinsi.strip() or o.kabupaten.strip():
+        try:
+            aoi, nama, sumber = adm.aoi(o.negara.strip(), o.provinsi, o.kabupaten, data / "adm")
+        except (ValueError, RuntimeError) as e:
+            galat(str(e))
     else:
         if not o.negara.strip():
             galat("Pilih negara.")

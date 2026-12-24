@@ -1,6 +1,6 @@
 # Alert Deforestasi GFW
 
-Mengambil **GFW Integrated Deforestation Alerts** (GLAD-L, GLAD-S2, RADD) untuk satu negara dan periode,
+Mengambil **GFW Integrated Deforestation Alerts** (GLAD-L, GLAD-S2, RADD) untuk satu negara, provinsi, atau kabupaten/kota dan periode,
 lalu menghasilkan File Geodatabase, shapefile, dan keterangan sumber data. Semua proses berjalan di GitHub,
 tanpa ArcGIS dan tanpa memasang apa pun di laptop.
 
@@ -11,6 +11,10 @@ Dibuat oleh Alvin Fauzan Murtadha.
 1. Buka tab **Issues**, klik **New issue**, lalu pilih **Ambil Alert Deforestasi**.
 2. Isi formulir:
    - **Negara**
+   - **Provinsi / Negeri** dan **Kabupaten/Kota / Daerah** (opsional, hanya Indonesia dan Malaysia). Kosongkan
+     keduanya untuk seluruh negara. Boleh beberapa nama dipisah koma, misalnya `Ketapang, Kayong Utara`.
+     Untuk kota tulis `Kota ...` (mis. `Kota Bandung`; `Bandung` saja berarti Kabupaten Bandung).
+     Bila nama salah ketik, balasan menampilkan saran nama yang benar.
    - **Periode**: *Bulan lalu* (paling sering untuk laporan bulanan), *Bulan ini sampai kemarin*, atau *Isi tanggal manual*
    - **Tanggal mulai / akhir**: hanya bila memilih *Isi tanggal manual*, format `YYYY-MM-DD`
    - **Confidence**
@@ -40,3 +44,4 @@ kosong) → **Run workflow**. Ringkasan dan file hasil (**Artifacts**) ada di ha
 
 UMD/GLAD and WUR, accessed through Global Forest Watch. Batas negara: Natural Earth 1:10m, kecuali negara yang
 batasnya disediakan sendiri di Release `data-batas`.
+Batas provinsi dan kabupaten/kota: geoBoundaries gbOpen (Indonesia: BPS/OCHA; lisensi CC BY 3.0 IGO).
