@@ -8,14 +8,19 @@ on:
         type: choice
         default: Indonesia
         options: [Indonesia, Malaysia, Brunei, Papua New Guinea, Timor-Leste, Philippines, Thailand, Vietnam, Cambodia, Laos, Myanmar]
+      periode:
+        description: "Periode"
+        type: choice
+        default: "Bulan lalu"
+        options: ["Bulan lalu", "Bulan ini sampai kemarin", "Isi tanggal manual"]
       awal:
-        description: "Tanggal mulai (YYYY-MM-DD), mis. 2026-11-01"
+        description: "Tanggal mulai (hanya untuk Isi tanggal manual), YYYY-MM-DD"
         type: string
-        required: true
+        required: false
       akhir:
-        description: "Tanggal akhir (YYYY-MM-DD), mis. 2026-11-30"
+        description: "Tanggal akhir (hanya untuk Isi tanggal manual), YYYY-MM-DD"
         type: string
-        required: true
+        required: false
       confidence:
         description: "Confidence"
         type: choice
@@ -26,19 +31,51 @@ on:
         type: string
         required: false
         default: ""
+  issues:
+    types: [opened]
 
-run-name: "Alert ${{ inputs.aoi_khusus || inputs.negara }} ${{ inputs.awal }} s/d ${{ inputs.akhir }} (oleh ${{ github.actor }})"
+run-name: >-
+  ${{ github.event_name == 'issues'
+      && format('Issue #{0}: {1} (oleh {2})', github.event.issue.number, github.event.issue.title, github.actor)
+      || format('Alert {0}, {1} (oleh {2})', inputs.aoi_khusus || inputs.negara, inputs.periode, github.actor) }}
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
+  # Permintaan lewat Issue dari orang di luar tim (repo public) tidak dijalankan.
+  tolak:
+    if: >-
+      github.event_name == 'issues' && startsWith(github.event.issue.title, '[Alert]') &&
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NO" -R "$GITHUB_REPOSITORY" --body "Maaf, permintaan hanya diproses untuk anggota tim (collaborator) repo ini."
+          gh issue close "$NO" -R "$GITHUB_REPOSITORY" --reason "not planned"
+
   alert:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, '[Alert]') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
+      - name: Tandai issue sedang diproses
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ github.event.issue.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh issue comment "$NO" -R "$GITHUB_REPOSITORY" --body "⏳ Permintaan diterima dan sedang diproses. Progres bisa dilihat di [halaman proses]($RUN). Hasil akan dibalas di sini."
+
       - name: Ambil isi repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Kosongkan ruang disk (tile GFW berukuran besar)
         run: |
@@ -46,7 +83,7 @@ jobs:
           df -h /
 
       - name: Siapkan Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -70,17 +107,59 @@ jobs:
         id: olah
         env:
           GFW_API_KEY: ${{ secrets.GFW_API_KEY }}
+          ISI_ISSUE: ${{ github.event.issue.body }}
           NEGARA: ${{ inputs.negara }}
+          PERIODE: ${{ inputs.periode }}
           AOI: ${{ inputs.aoi_khusus }}
           AWAL: ${{ inputs.awal }}
           AKHIR: ${{ inputs.akhir }}
           CONF: ${{ inputs.confidence }}
-        run: python jalankan.py --negara "$NEGARA" --aoi "$AOI" --awal "$AWAL" --akhir "$AKHIR" --conf "$CONF"
+        run: |
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            python jalankan.py --issue
+          else
+            python jalankan.py --negara "$NEGARA" --periode "$PERIODE" --aoi "$AOI" --awal "$AWAL" --akhir "$AKHIR" --conf "$CONF"
+          fi
 
       - name: Simpan hasil
-        uses: actions/upload-artifact@v4
+        id: simpan
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ steps.olah.outputs.nama }}
           path: keluaran/*.zip
           retention-days: 30
           compression-level: 0
+
+      - name: Balas hasil di issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ github.event.issue.number }}
+          URL: ${{ steps.simpan.outputs.artifact-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "✅ **Selesai.** [**Unduh hasil (ZIP: gdb, shp, keterangan)**]($URL) — tersedia 30 hari."
+            echo
+            cat keluaran/ringkasan.md
+            echo
+            echo "Detail proses: $RUN"
+          } > balasan.md
+          gh issue comment "$NO" -R "$GITHUB_REPOSITORY" --body-file balasan.md
+          gh issue close "$NO" -R "$GITHUB_REPOSITORY" --reason completed
+
+      - name: Beri tahu bila gagal
+        if: failure() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ github.event.issue.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "❌ **Proses gagal.**"
+            echo
+            if [ -f keluaran/galat.txt ]; then echo '```'; cat keluaran/galat.txt; echo '```'; fi
+            echo
+            echo "Periksa isian formulir (terutama tanggal), lalu buat permintaan baru. Detail: $RUN"
+          } > balasan.md
+          gh issue comment "$NO" -R "$GITHUB_REPOSITORY" --body-file balasan.md
