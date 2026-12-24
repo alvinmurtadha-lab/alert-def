@@ -1,5 +1,5 @@
 name: Ambil Alert Deforestasi
-description: Minta data alert deforestasi GFW untuk satu negara dan periode. Hasil dibalas otomatis di sini.
+description: Minta data alert deforestasi GFW per negara, provinsi, atau kabupaten/kota. Hasil dibalas otomatis di sini.
 title: "[Alert] "
 body:
   - type: markdown
@@ -16,6 +16,18 @@ body:
       default: 0
     validations:
       required: true
+  - type: input
+    id: provinsi
+    attributes:
+      label: Provinsi / Negeri (opsional)
+      description: Hanya Indonesia dan Malaysia. Kosongkan untuk seluruh negara. Boleh beberapa, pisahkan dengan koma.
+      placeholder: "Kalimantan Barat"
+  - type: input
+    id: kabupaten
+    attributes:
+      label: Kabupaten/Kota / Daerah (opsional)
+      description: Hanya Indonesia dan Malaysia. Boleh beberapa, pisahkan dengan koma. Tulis "Kota ..." untuk kota (mis. "Kota Bandung").
+      placeholder: "Ketapang, Kayong Utara"
   - type: dropdown
     id: periode
     attributes:
