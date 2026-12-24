@@ -8,6 +8,14 @@ on:
         type: choice
         default: Indonesia
         options: [Indonesia, Malaysia, Brunei, Papua New Guinea, Timor-Leste, Philippines, Thailand, Vietnam, Cambodia, Laos, Myanmar]
+      provinsi:
+        description: "Provinsi/Negeri (opsional, Indonesia/Malaysia; pisahkan dengan koma)"
+        type: string
+        required: false
+      kabupaten:
+        description: "Kabupaten/Kota/Daerah (opsional, Indonesia/Malaysia; pisahkan dengan koma)"
+        type: string
+        required: false
       periode:
         description: "Periode"
         type: choice
@@ -37,7 +45,7 @@ on:
 run-name: >-
   ${{ github.event_name == 'issues'
       && format('Issue #{0}: {1} (oleh {2})', github.event.issue.number, github.event.issue.title, github.actor)
-      || format('Alert {0}, {1} (oleh {2})', inputs.aoi_khusus || inputs.negara, inputs.periode, github.actor) }}
+      || format('Alert {0}, {1} (oleh {2})', inputs.aoi_khusus || inputs.kabupaten || inputs.provinsi || inputs.negara, inputs.periode, github.actor) }}
 
 permissions:
   contents: read
@@ -87,12 +95,20 @@ jobs:
           fi
           ls -la data/negara
 
+      - name: Simpan batas provinsi/kabupaten (cache)
+        uses: actions/cache@v5
+        with:
+          path: data/adm
+          key: batas-adm-geoboundaries-v1
+
       - name: Ambil dan olah alert
         id: olah
         env:
           GFW_API_KEY: ${{ secrets.GFW_API_KEY }}
           ISI_ISSUE: ${{ github.event.issue.body }}
           NEGARA: ${{ inputs.negara }}
+          PROVINSI: ${{ inputs.provinsi }}
+          KABUPATEN: ${{ inputs.kabupaten }}
           PERIODE: ${{ inputs.periode }}
           AOI: ${{ inputs.aoi_khusus }}
           AWAL: ${{ inputs.awal }}
@@ -102,7 +118,7 @@ jobs:
           if [ "${{ github.event_name }}" = "issues" ]; then
             python jalankan.py --issue
           else
-            python jalankan.py --negara "$NEGARA" --periode "$PERIODE" --aoi "$AOI" --awal "$AWAL" --akhir "$AKHIR" --conf "$CONF"
+            python jalankan.py --negara "$NEGARA" --provinsi "$PROVINSI" --kabupaten "$KABUPATEN" --periode "$PERIODE" --aoi "$AOI" --awal "$AWAL" --akhir "$AKHIR" --conf "$CONF"
           fi
 
       - name: Simpan hasil
