@@ -1,0 +1,86 @@
+name: Ambil Alert Deforestasi GFW
+
+on:
+  workflow_dispatch:
+    inputs:
+      negara:
+        description: "Negara"
+        type: choice
+        default: Indonesia
+        options: [Indonesia, Malaysia, Brunei, Papua New Guinea, Timor-Leste, Philippines, Thailand, Vietnam, Cambodia, Laos, Myanmar]
+      awal:
+        description: "Tanggal mulai (YYYY-MM-DD), mis. 2026-11-01"
+        type: string
+        required: true
+      akhir:
+        description: "Tanggal akhir (YYYY-MM-DD), mis. 2026-11-30"
+        type: string
+        required: true
+      confidence:
+        description: "Confidence"
+        type: choice
+        default: "low, high, highest"
+        options: ["low, high, highest", "high, highest", "highest"]
+      aoi_khusus:
+        description: "Kosongkan"
+        type: string
+        required: false
+        default: ""
+
+run-name: "Alert ${{ inputs.aoi_khusus || inputs.negara }} ${{ inputs.awal }} s/d ${{ inputs.akhir }} (oleh ${{ github.actor }})"
+
+permissions:
+  contents: read
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Ambil isi repo
+        uses: actions/checkout@v4
+
+      - name: Kosongkan ruang disk (tile GFW berukuran besar)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Pasang paket
+        run: pip install -r requirements.txt
+
+      - name: Ambil batas negara sendiri dari Release "data-batas" (bila ada)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p unduh data/negara
+          if gh release download data-batas -D unduh -p "*.zip" 2>/dev/null; then
+            for z in unduh/*.zip; do unzip -o -j "$z" -d data/negara; done
+          else
+            echo "Release data-batas tidak ada; memakai batas Natural Earth."
+          fi
+          ls -la data/negara
+
+      - name: Ambil dan olah alert
+        id: olah
+        env:
+          GFW_API_KEY: ${{ secrets.GFW_API_KEY }}
+          NEGARA: ${{ inputs.negara }}
+          AOI: ${{ inputs.aoi_khusus }}
+          AWAL: ${{ inputs.awal }}
+          AKHIR: ${{ inputs.akhir }}
+          CONF: ${{ inputs.confidence }}
+        run: python jalankan.py --negara "$NEGARA" --aoi "$AOI" --awal "$AWAL" --akhir "$AKHIR" --conf "$CONF"
+
+      - name: Simpan hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.olah.outputs.nama }}
+          path: keluaran/*.zip
+          retention-days: 30
+          compression-level: 0
