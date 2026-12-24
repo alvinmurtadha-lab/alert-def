@@ -1,0 +1,47 @@
+name: Ambil Alert Deforestasi
+description: Minta data alert deforestasi GFW untuk satu negara dan periode. Hasil dibalas otomatis di sini.
+title: "[Alert] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Isi formulir lalu klik **Create** (atau **Submit new issue**). Proses berjalan otomatis;
+        hasil (ringkasan dan link unduhan) dibalas di halaman ini dan Anda mendapat notifikasi email.
+        Judul boleh ditambah keterangan, misalnya `[Alert] Indonesia November 2026`.
+  - type: dropdown
+    id: negara
+    attributes:
+      label: Negara
+      options: [Indonesia, Malaysia, Brunei, Papua New Guinea, Timor-Leste, Philippines, Thailand, Vietnam, Cambodia, Laos, Myanmar]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: periode
+    attributes:
+      label: Periode
+      description: Pilih "Isi tanggal manual" bila ingin rentang tanggal sendiri, lalu isi dua kolom tanggal di bawah.
+      options: [Bulan lalu, Bulan ini sampai kemarin, Isi tanggal manual]
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: awal
+    attributes:
+      label: Tanggal mulai
+      description: Hanya untuk "Isi tanggal manual". Format YYYY-MM-DD.
+      placeholder: "2026-11-01"
+  - type: input
+    id: akhir
+    attributes:
+      label: Tanggal akhir
+      description: Hanya untuk "Isi tanggal manual". Format YYYY-MM-DD.
+      placeholder: "2026-11-30"
+  - type: dropdown
+    id: confidence
+    attributes:
+      label: Confidence
+      options: ["low, high, highest", "high, highest", "highest"]
+      default: 0
+    validations:
+      required: true
