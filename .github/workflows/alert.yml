@@ -44,25 +44,9 @@ permissions:
   issues: write
 
 jobs:
-  # Permintaan lewat Issue dari orang di luar tim (repo public) tidak dijalankan.
-  tolak:
-    if: >-
-      github.event_name == 'issues' && startsWith(github.event.issue.title, '[Alert]') &&
-      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
-    runs-on: ubuntu-latest
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          NO: ${{ github.event.issue.number }}
-        run: |
-          gh issue comment "$NO" -R "$GITHUB_REPOSITORY" --body "Maaf, permintaan hanya diproses untuk anggota tim (collaborator) repo ini."
-          gh issue close "$NO" -R "$GITHUB_REPOSITORY" --reason "not planned"
-
   alert:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (startsWith(github.event.issue.title, '[Alert]') &&
-       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
+    # siapa pun yang punya akun GitHub boleh meminta lewat formulir Issue (tanpa perlu diundang)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, '[Alert]')
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
